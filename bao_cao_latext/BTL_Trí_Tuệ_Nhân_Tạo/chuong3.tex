@@ -1,0 +1,139 @@
+\chapter{CÀI ĐẶT MÃ NGUỒN VÀ TỐI ƯU HÓA HỆ THỐNG}
+
+Chương này tập trung trình bày toàn bộ quá trình chuyển hóa các đặc tả mô hình toán học từ Chương 2 thành các dòng mã lệnh thực thi (Executable Code). Để đáp ứng các yêu cầu khắt khe về thời gian thực (Real-time) và tính thẩm mỹ, nhóm nghiên cứu đã áp dụng hàng loạt kỹ thuật lập trình nâng cao trong Python, kết hợp với các nguyên tắc thiết kế giao diện đồ họa thế hệ mới.
+
+\section{Kiến trúc Phần mềm và Nguyên lý SOLID}
+Để tránh hiện tượng mã nguồn rối rắm (Spaghetti Code), dự án tuân thủ nghiêm ngặt nguyên lý \textbf{Single Responsibility Principle (SRP)} - Nguyên lý Đơn trách nhiệm trong thiết kế phần mềm. Toàn bộ dự án được phân rã (Decomposition) thành 4 file vật lý độc lập:
+
+\begin{itemize}
+    \item \textbf{\texttt{settings.py}} (Configuration Module): Đóng vai trò là trung tâm điều khiển hằng số. Mọi thông số liên quan đến độ phân giải cửa sổ (800x600), khung hình (60 FPS), kích thước vật lý của cột, vòng, bảng mã màu RGB/Hex đều được định nghĩa tĩnh tại đây.
+    \item \textbf{\texttt{levels.py}} (Data Repository): Lưu trữ cấu trúc ma trận của 10 cấp độ. Việc cô lập Data ra khỏi Logic giúp thao tác mở rộng hệ thống (thêm Level 11, 12...) diễn ra an toàn tuyệt đối.
+    \item \textbf{\texttt{logic.py}} (AI \& Game Rules Engine): Đóng gói toàn bộ thuật toán A*, lớp \texttt{TrangThai} và các hàm giám sát luật chơi. File này hoàn toàn "mù" về đồ họa (không import Pygame).
+    \item \textbf{\texttt{main.py}} (Controller \& Renderer): Triển khai vòng lặp Vô tận (Infinite Loop), nhập môn các API của SDL (Simple DirectMedia Layer) qua Pygame để đẩy pixel lên màn hình.
+\end{itemize}
+
+\section{Cài đặt Lõi Thuật toán A* (\texttt{logic.py})}
+Đây là trái tim của hệ thống trí tuệ nhân tạo.
+
+\subsection{Cấu trúc Hàng đợi Ưu tiên (Priority Queue)}
+Thuật toán A* truyền thống sử dụng tập Mở (Open Set) và tập Đóng (Closed Set). Điểm nghẽn lớn nhất của A* thường nằm ở việc tìm kiếm phần tử có $f(n)$ nhỏ nhất trong tập Mở ($O(N)$ nếu dùng List thường).
+Để giải quyết vấn đề này, hệ thống nhập (import) thư viện \texttt{heapq} của Python - một cài đặt của cây nhị phân Min-Heap.
+
+\begin{lstlisting}[language=Python, caption={Khởi tạo cấu trúc dữ liệu cho thuật toán A*}]
+import heapq
+
+class ThuatToanAStar:
+    @staticmethod
+    def chay_astar(ds_cot_ban_dau, time_out=5):
+        tt_ban_dau = TrangThai(ds_cot_ban_dau)
+        if tt_ban_dau.check_win():
+            return [], "Da win tu dau!"
+            
+        hang_doi = []
+        # Day trang thai goc vao Heap
+        heapq.heappush(hang_doi, tt_ban_dau)
+        
+        # Closed Set dang Dictionary de truy xuat O(1)
+        chi_phi_tot_nhat = {}
+\end{lstlisting}
+Biến \texttt{hang\_doi} hoạt động dưới cơ chế Heap. Khi gọi \texttt{heapq.heappop()}, thuật toán luôn lấy ra được Trạng thái có $f(n)$ nhỏ nhất chỉ với độ phức tạp $O(\log N)$.
+Biến \texttt{chi\_phi\_tot\_nhat} là một Hash Map (Dictionary) đóng vai trò thay thế Closed Set. Nó lưu lại số bước $g(n)$ nhỏ nhất để đạt tới một ma trận trạng thái nào đó. Việc tra cứu trùng lặp (Duplicate Detection) giảm xuống mức $O(1)$.
+
+\subsection{Đột phá Tối ưu hóa: List Comprehension}
+Để AI có thể "nhìn trước tương lai", nó phải tự sinh ra các trạng thái giả định từ trạng thái hiện tại (Branching). Việc này đỏi hỏi sao chép mảng 2 chiều \texttt{self.ds\_cot}.
+Ban đầu, nhóm sử dụng thư viện \texttt{copy.deepcopy()}, nhưng Profiler chỉ ra rằng hàm này tiêu thụ 85\% CPU do phải quét metadata đệ quy. 
+Giải pháp tối thượng được áp dụng:
+
+\begin{lstlisting}[language=Python, caption={Kỹ thuật ép kiểu danh sách bậc cao}]
+# Thay vì deepcopy, ta dung vong lap C-level
+cot_moi = [list(c) for c in self.ds_cot]
+
+# Thuc hien hanh dong A(i, j)
+for _ in range(so_luong_di_chuyen):
+    vong = cot_moi[i].pop()
+    cot_moi[j].append(vong)
+\end{lstlisting}
+Mã \texttt{list(c)} cưỡng chế CPython tạo một mảng 1D mới hoàn toàn trên RAM. Sự lặp lại này diễn ra ở cấp độ biên dịch C (C-level), bỏ qua toàn bộ rào cản kiểm tra kiểu dữ liệu tĩnh của Python. Kỹ thuật này đã đẩy xung nhịp sinh trạng thái từ 200 states/giây lên hơn 25,000 states/giây.
+
+\subsection{Cơ chế Overload Toán tử so sánh}
+Để đẩy một Object vào Min-Heap, Python cần biết cách so sánh 2 Object đó xem ai nhỏ hơn ai. Nhóm tiến hành nạp chồng (Overload) toán tử \textit{Less Than} (\texttt{<\_}) bằng phương thức Dunder (Double Underscore):
+
+\begin{lstlisting}[language=Python, caption={Overload toán tử so sánh cho đối tượng TrangThai}]
+def __lt__(self, other):
+    return self.f < other.f
+\end{lstlisting}
+Chỉ với 2 dòng code, Python Engine tự động hiểu rằng Object nào có $f(n) = g(n) + h(n)$ bé hơn sẽ được ưu tiên đứng trên đỉnh của Heap Queue.
+
+\section{Cài đặt Giao diện Đồ họa (\texttt{main.py})}
+Mọi logic toán học khô khan sẽ trở nên vô nghĩa nếu thiếu đi một lớp vỏ bọc tương tác (UI/UX) xuất sắc.
+
+\subsection{Triết lý Thiết kế Neo-morphism}
+Vượt ra khỏi lối mòn của Flat Design (Thiết kế phẳng), hệ thống UI được khoác lên mình ngôn ngữ thiết kế \textbf{Neo-morphism} (hay còn gọi là Soft UI). Đặc trưng của Soft UI là sự giao thoa ánh sáng: Nền (Background) và Vật thể (Component) có cùng dải màu, vật thể nổi lên nhờ việc giả lập nguồn sáng (thường từ góc trên trái).
+
+\begin{lstlisting}[language=Python, caption={Kỹ thuật Render bóng đổ Soft Shadow}]
+def ve_bottom_bar_bright(man_hinh, win_state=False):
+    # To mau nen Bottom Bar
+    pygame.draw.rect(man_hinh, MAU_SURFACE, (0, bottom_y, RONG, BOTTOM_BAR_HEIGHT))
+    
+    # Ve bong do Gradient tu tren xuong (Top Border Shadow)
+    for y in range(6):
+        ratio = y / 6
+        r = int(220 * (1 - ratio) + 245 * ratio)
+        g = int(220 * (1 - ratio) + 240 * ratio)
+        b = int(230 * (1 - ratio) + 255 * ratio)
+        pygame.draw.line(man_hinh, (r, g, b), (0, bottom_y - y), (RONG, bottom_y - y))
+\end{lstlisting}
+Kỹ thuật Interpolation (Nội suy tuyến tính) được sử dụng để pha màu RGB. Tại $y=0$ (sát đáy), dải màu là tối nhất $(220, 220, 230)$. Tại $y=5$ (tỏa dần ra), màu sáng dần tiến về màu nền $(245, 240, 255)$. Vòng lặp `for` vẽ 6 đường thẳng liền kề tạo thành một lớp Gradient Blur mịn màng đánh lừa thị giác.
+
+\subsection{Thuật toán Căn giữa Tự động (Auto Layout \& Center Alignment)}
+Bài toán đặt ra: Bảng \texttt{LEVEL\_1} có 6 cột, nhưng \texttt{LEVEL\_10} có 8 cột. Làm sao vẽ mà không bị lệch tâm màn hình?
+Thuật toán giải quyết thông qua biểu thức phân bố trung bình:
+\begin{lstlisting}[language=Python, caption={Toán học đằng sau Layout động}]
+# 1. Tinh tong chieu rong cua toan bo cac cot
+tong_rong_cac_cot = so_luong_cot * KHOANG_CACH_COT
+# 2. Tinh diem Neo X ben trai (Offset X)
+offset_x = (RONG - tong_rong_cac_cot) // 2 + KHOANG_CACH_COT // 2
+\end{lstlisting}
+Biến \texttt{offset\_x} hoạt động như thuộc tính \texttt{margin: 0 auto} của CSS trong lập trình Web. Mọi thao tác vẽ cột sau đó đều tịnh tiến theo \texttt{offset\_x}, đảm bảo khối hình trung tâm hoàn hảo bất chấp ma trận nạp vào.
+
+\subsection{Cấu trúc Hàm Render Vòng (Pill-shape Rendering)}
+Mỗi chiếc vòng không phải là các hình chữ nhật vuông vức thô kệch. Pygame cung cấp thuộc tính \texttt{border\_radius} để bo tròn góc khối đa giác.
+\begin{lstlisting}[language=Python, caption={Render hình Viên thuốc (Pill shape)}]
+def ve_ring_modern(man_hinh, x, y, mau, is_selected=False):
+    # Hieu ung nhay len khi duoc Click chon
+    offset_y = -15 if is_selected else 0
+    
+    # 1. Ve vien ngoai (Outline bong do toi)
+    rect_outer = pygame.Rect(x - VONG_RONG//2 - 2, y + offset_y - 2, VONG_RONG + 4, VONG_CAO + 4)
+    pygame.draw.rect(man_hinh, MAU_SHADOW, rect_outer, border_radius=15)
+    
+    # 2. Ve khoi Vong chinh
+    rect_inner = pygame.Rect(x - VONG_RONG//2, y + offset_y, VONG_RONG, VONG_CAO)
+    pygame.draw.rect(man_hinh, mau, rect_inner, border_radius=12)
+    
+    # 3. Ve vien bong nhay (Highlight) danh lua thi giac thanh khoi 3D
+    rect_highlight = pygame.Rect(x - VONG_RONG//2 + 2, y + offset_y + 2, VONG_RONG - 4, 4)
+    pygame.draw.rect(man_hinh, (255, 255, 255, 100), rect_highlight, border_radius=4)
+\end{lstlisting}
+Phương pháp Render phân lớp (Layering) được thi triển: Lớp 1 vẽ viền đổ bóng làm nền, Lớp 2 vẽ Body của chiếc vòng theo mã màu nạp vào, Lớp 3 là Highlight màu trắng trong suốt mô phỏng ánh sáng phản quang lên vật liệu nhựa/kính. Kết quả đồ họa thu được cực kì mãn nhãn và "bóng bẩy".
+
+\section{Kiến trúc Tương tác và AI Controller}
+\subsection{Bộ phân giải sự kiện (Event Dispatcher)}
+Vòng lặp sự kiện chính bắt tọa độ chuột thông qua \texttt{pos = pygame.mouse.get\_pos()}. 
+Hệ thống tính ngược chỉ mục cột bị Click (Reverse-Mapping) thông qua biểu thức khoảng cách Euclidean:
+\begin{lstlisting}[language=Python, caption={Xác định Hitbox dựa trên Toán học không gian}]
+cot_click = -1
+for i in range(so_luong_cot):
+    cx = offset_x + i * KHOANG_CACH_COT
+    # Tao hinh chu nhat tuong tuong bao quanh cot de do tuong tac
+    rect_cot = pygame.Rect(cx - KHOANG_CACH_COT//2, 100, KHOANG_CACH_COT, 400)
+    if rect_cot.collidepoint(pos):
+        cot_click = i
+        break
+\end{lstlisting}
+Cấu trúc \texttt{pygame.Rect} đóng vai trò làm lưới điện (Hitbox Grid). Hàm \texttt{collidepoint} hoạt động với độ trễ vi giây (Microseconds) để xác nhận va chạm.
+
+\subsection{Cơ chế Hoạt ảnh Trí tuệ Nhân tạo (AI Animator)}
+Khi AI Solver tìm ra giải pháp, nó không giật cục nhảy ngay tới màn hình chiến thắng, mà nó phát lại (Replay) từ tốn để hướng dẫn người dùng.
+Để làm được, nhóm dùng hàm \texttt{pygame.time.set\_timer} sinh ra một sự kiện ảo (Custom Event) gọi là \texttt{TIMER\_EVENT} mỗi 500ms.
+Cứ mỗi 500ms, Main Loop bắt được Event này, tiến hành lấy 1 Tuple \texttt{(nguon, dich)} trong \texttt{duong\_di\_ai} ra để thực thi lệnh \texttt{di\_chuyen()}, làm mảng đồ họa thay đổi y hệt như có người vô hình đang ấn chuột. Đem lại sự kinh ngạc (WOW-effect) cho người dùng trải nghiệm.

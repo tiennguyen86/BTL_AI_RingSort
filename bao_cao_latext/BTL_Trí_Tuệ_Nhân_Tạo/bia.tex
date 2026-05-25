@@ -1,0 +1,144 @@
+% ================================================================
+%  BIA.TEX — TRANG BÌA + TRANG CHẤM ĐIỂM
+%  Không sửa file này — chỉ sửa config.tex
+% ================================================================
+
+% ==================== TRANG BÌA CHÍNH ====================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{singlespace}
+
+\begin{tikzpicture}[remember picture,overlay]
+  \def\mleft{2.5cm}
+  \def\mright{2.0cm}
+  \def\mtop{2.0cm}
+  \def\mbot{2.0cm}
+  \def\gap{2mm}
+  \draw[line width=0.8pt]
+    ($(current page.north west)+(\mleft,-\mtop)$) rectangle
+    ($(current page.south east)+(-\mright,\mbot)$);
+  \draw[line width=2pt]
+    ($(current page.north west)+(\mleft+\gap,-\mtop-\gap)$) rectangle
+    ($(current page.south east)+(-\mright-\gap,\mbot+\gap)$);
+\end{tikzpicture}
+
+\begin{center}
+  \vspace*{0.2cm}
+  {\large\textbf{BỘ GIÁO DỤC VÀ ĐÀO TẠO}}\\
+  {\large\textbf{TRƯỜNG ĐẠI HỌC ĐẠI NAM}}\\[1cm]
+
+  \includegraphics[width=4.5cm]{Hinhve/Logo_DAI_NAM.png}\\[1cm]
+
+  {\fontsize{26}{30}\selectfont\textbf{\TenLoaiBaoCao}}\\[0.8cm]
+
+  {\large\textbf{TÊN HỌC PHẦN: \TenHocPhan}}\\[0.6cm]
+
+  {\large\textbf{ĐỀ TÀI: \TenDeTai}}\\
+\end{center}
+
+\vspace{0.6cm}
+\begin{flushleft}
+  \hspace*{2cm}\textbf{Giáo viên hướng dẫn:}\quad\textbf{\TenGVHD}\\[0.2cm]
+  \hspace*{2cm}\textbf{Sinh viên thực hiện:}\quad\textbf{\TenNhom}
+\end{flushleft}
+\vspace{0.3cm}
+
+\begin{center}
+  \renewcommand{\arraystretch}{1.6}
+  \begin{tabular}{|>{\centering\arraybackslash}m{1.2cm}|>{\centering\arraybackslash}m{3.2cm}|>{\centering\arraybackslash}m{5.2cm}|>{\centering\arraybackslash}m{2.5cm}|}
+    \hline
+    \textbf{STT} & \textbf{Mã Sinh Viên} & \textbf{Họ và tên} & \textbf{Lớp}\\
+    \hline
+    1 & \SVMot \\
+    \hline
+    \ifx\SVHai\empty\else 2 & \SVHai \\ \hline \fi
+    % \ifx\SVBa\empty\else  3 & \SVBa  \\ \hline \fi
+  \end{tabular}
+\end{center}
+
+\vfill
+\begin{center}
+  {\large\textbf{Hà Nội, năm \NamBaoCao}}\\[0.5cm] 
+\end{center}
+
+\end{singlespace}
+\end{titlepage}
+
+
+% ==================== TRANG BÌA CHẤM ĐIỂM ====================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{singlespace}
+
+\begin{tikzpicture}[remember picture,overlay]
+  \def\mleft{2.5cm}
+  \def\mright{2.0cm}
+  \def\mtop{2.0cm}
+  \def\mbot{2.0cm}
+  \def\gap{2mm}
+  \draw[line width=0.8pt]
+    ($(current page.north west)+(\mleft,-\mtop)$) rectangle
+    ($(current page.south east)+(-\mright,\mbot)$);
+  \draw[line width=2pt]
+    ($(current page.north west)+(\mleft+\gap,-\mtop-\gap)$) rectangle
+    ($(current page.south east)+(-\mright-\gap,\mbot+\gap)$);
+\end{tikzpicture}
+
+\begin{center}
+  \vspace*{0.2cm}
+  {\large\textbf{BỘ GIÁO DỤC VÀ ĐÀO TẠO}}\\
+  {\large\textbf{TRƯỜNG ĐẠI HỌC ĐẠI NAM}}\\[0.8cm]
+
+  \includegraphics[width=4.5cm]{Hinhve/Logo_DAI_NAM.png}\\[0.8cm]
+
+  {\fontsize{24}{28}\selectfont\textbf{\TenLoaiBaoCao}}\\[0.8cm]
+
+  {\large\textbf{TÊN HỌC PHẦN: \TenHocPhan}}\\[0.6cm]
+
+  {\large\textbf{ĐỀ TÀI: \TenDeTai}}\\
+\end{center}
+
+% \vspace{0.4cm}
+% \begin{flushleft}
+%   \hspace*{2cm}\textbf{Giáo viên hướng dẫn:}\quad\textbf{\TenGVHD}\\[0.2cm]
+%   \hspace*{2cm}\textbf{Sinh viên thực hiện:}\quad\textbf{\TenNhom}
+% \end{flushleft}
+% \vspace{0.4cm}
+
+\begin{center}
+  \renewcommand{\arraystretch}{1.8}
+  % Đổi \textwidth thành 16cm để bảng lọt thỏm vào trong khung viền (16.5cm)
+  \resizebox{15.5cm}{!}{%
+  \begin{tabular}{|>{\centering\arraybackslash}m{0.8cm}|>{\centering\arraybackslash}m{2.2cm}|>{\centering\arraybackslash}m{4.0cm}|>{\centering\arraybackslash}m{2.2cm}|>{\centering\arraybackslash}m{2.0cm}|>{\centering\arraybackslash}m{1.5cm}|>{\centering\arraybackslash}m{1.5cm}|}
+    \hline
+    \multirow{2}{*}{\textbf{STT}} & \multirow{2}{*}{\textbf{Mã Sinh Viên}} & \multirow{2}{*}{\textbf{Họ và Tên}} & \multirow{2}{*}{\textbf{Lớp}} & \multirow{2}{*}{\textbf{Ngày Sinh}} & \multicolumn{2}{c|}{\textbf{Điểm}}\\
+    \cline{6-7}
+    & & & & & \textbf{Bằng Số} & \textbf{Bằng Chữ}\\
+    \hline
+    1 & \SVMot & 13/01/2005 & & \\
+    \hline
+    \ifx\SVHai\empty\else 2 & \SVHai & & & \\ \hline \fi
+    % \ifx\SVBa\empty\else  3 & \SVBa  & & & \\ \hline \fi
+  \end{tabular}%
+  }
+\end{center}
+
+\vspace{1cm}
+
+\noindent
+\begin{minipage}{0.5\textwidth}
+  \centering
+  \textbf{CÁN BỘ CHẤM THI 1}
+\end{minipage}%
+\begin{minipage}{0.5\textwidth}
+  \centering
+  \textbf{CÁN BỘ CHẤM THI 2}
+\end{minipage}
+
+\vfill
+\begin{center}
+  {\large\textbf{Hà Nội, năm \NamBaoCao}}\\[0.5cm] 
+\end{center}
+
+\end{singlespace}
+\end{titlepage}

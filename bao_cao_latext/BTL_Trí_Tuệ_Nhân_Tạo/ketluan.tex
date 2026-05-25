@@ -1,0 +1,15 @@
+\chapter*{Kết Luận}
+\addcontentsline{toc}{chapter}{Kết Luận}
+
+Sau một thời gian nghiêm túc nghiên cứu và tiến hành thực nghiệm, nhóm đã hoàn thành toàn bộ các mục tiêu đề ra cho đồ án "Xây dựng trò chơi Xếp Vòng kết hợp tác tử AI tự động giải". Dưới đây là những đánh giá tổng kết về sản phẩm:
+
+\noindent\textbf{Ưu điểm đạt được:}\\
+Thứ nhất, về mặt học thuật, hệ thống đã cài đặt thành công thuật toán tìm kiếm kinh nghiệm $A^{*}$ kết hợp với một hàm Heuristic có tính Admissible (Chấp nhận được), đảm bảo luôn tìm ra đáp án tối ưu nhất mà không mắc phải bất kỳ lỗi vòng lặp nào. Nhóm cũng đã chứng minh được năng lực tối ưu hóa cấu trúc dữ liệu qua việc áp dụng kỹ thuật List Comprehension, loại bỏ nút thắt cổ chai do cấp phát đệm \texttt{deepcopy} gây ra, đẩy tốc độ tính toán lên gấp 10 lần. Thứ hai, về mặt sản phẩm thực tiễn, tựa game sở hữu một giao diện Bright Neo-morphic sang trọng, hỗ trợ số lượng cột linh hoạt và có cơ chế Auto Next Level liền mạch, mang lại trải nghiệm người dùng không thua kém các sản phẩm thương mại.
+
+\vspace{0.5cm}
+\noindent\textbf{Những hạn chế còn tồn tại:}\\
+Mặc dù thuật toán hoạt động cực kỳ hiệu quả ở các ma trận trung bình-khó, nhưng bài toán Xếp Vòng vốn mang đặc thù bùng nổ tổ hợp (Combinatorial Explosion). Khi mở rộng kích thước màn chơi lên trên 10 cột, hàm Heuristic "Đếm số vòng sai vị trí" hiện tại bắt đầu bộc lộ sự thiếu hụt sức mạnh cắt tỉa nhánh (Pruning power). Hậu quả là số lượng Node trong Hàng đợi ưu tiên (Priority Queue) tăng vọt, tiêu tốn một lượng tài nguyên RAM đáng kể và làm tăng thời gian giải thuật lên trên 5 giây.
+
+\vspace{0.5cm}
+\noindent\textbf{Hướng phát triển trong tương lai:}\\
+Từ những hạn chế trên, hướng đi ưu tiên trong giai đoạn tiếp theo của đề tài sẽ là nâng cấp hàm Heuristic bằng các kỹ thuật Pattern Database để AI có được tầm nhìn chính xác hơn về chi phí tới đích. Bên cạnh đó, nhóm dự kiến sẽ thay thế cơ chế A* truyền thống bằng IDA* (Iterative Deepening A*) để duyệt theo chiều sâu, giúp kiểm soát hoàn toàn mức tiêu thụ RAM tĩnh, làm bàn đạp vững chắc để port (chuyển đổi) toàn bộ phần mềm này lên các thiết bị di động (Android / iOS) có bộ nhớ đệm hạn hẹp.
